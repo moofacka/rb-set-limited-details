@@ -1,17 +1,25 @@
-#Requires -Modules @{ ModuleName = "ExchangeOnlineManagement"; ModuleVersion = "3.6.0" }
+#Requires -Modules ExchangeOnlineManagement
 
 <#
 .SYNOPSIS
-    This runbook retrieves all UserMailbox and RoomMailbox objects and sets the default calendar permissions to "LimitedDetails".
+    Sets default calendar folder permissions to LimitedDetails for User and Room mailboxes in Exchange Online.
 
 .DESCRIPTION
-    This runbook retrieves all UserMailbox and RoomMailbox objects and sets the default calendar permissions to "LimitedDetails". To improve performance when working with a large number of mailboxes, an attribute has been added that allows you to limit the scope of the lookup.
+    Connects to Exchange Online via Managed Identity and retrieves UserMailbox and RoomMailbox objects.
+    To optimize performance and avoid reprocessing mailboxes, the script evaluates a specified custom
+    attribute (CustomAttribute1–15):
 
-    You can select any of the CustomAttribute1–15 fields for filtering. The value "AvailabilityOnly" can be used to exclude specific mailboxes from being assigned LimitedDetails.
+    * Mailboxes with the custom attribute set to 'AvailabilityOnly' or 'LimitedDetails' are skipped.
+    * For processed mailboxes, the script identifies the primary Calendar folder (supporting English
+      and Swedish localizations), updates the 'Default' user access rights to 'LimitedDetails', and
+      stamps the custom attribute with 'LimitedDetails' to flag it as completed.
+
+      Permissions:
+      - Exchange.ManageAsApp
 
 .NOTES
     Version History:
-    0.0.1 - (2026-02-13) Inital script development
+    0.0.1 - (2026-02-13) Initial script development
 #>
 
 param (
